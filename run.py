@@ -1,6 +1,20 @@
-from app.core.config import get_settings
+import os
+import subprocess
+import sys
+from pathlib import Path
 
-settings = get_settings()
+_ENV_PYTHON = Path(r"C:\Users\Ankit\miniconda3\envs\P\python.exe")
+if _ENV_PYTHON.exists() and Path(sys.executable).resolve() != _ENV_PYTHON.resolve():
+    env = os.environ.copy()
+    env["PYTHONNOUSERSITE"] = "1"
+    raise SystemExit(subprocess.call([str(_ENV_PYTHON), *sys.argv], env=env))
 
-print(f"App Name: {settings.app_name}")
-print(f"App Environment: {settings.openai_api_key}")
+from app.services.ingestion import load_file, chunk_documents
+from app.rag.vectorstore import add_documents
+
+
+docs = load_file(Path("data/sample_kb/company_it_handbook.md"))
+chunks = chunk_documents(docs)
+
+ids = add_documents(chunks)
+print(f"Indexed {len(ids)} chunks into Pinecone successfully.")
